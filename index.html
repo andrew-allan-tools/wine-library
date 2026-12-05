@@ -6,15 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wine library">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
 <title>My wine library</title>
 <style>
-body{margin:0 auto;max-width:480px;padding:env(safe-area-inset-top) 12px 40px;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#222}
-h1{font-size:20px;color:#6d1f3c}
+body{margin:0 auto;max-width:480px;padding:calc(max(env(safe-area-inset-top),20px) + 20px) 12px 40px;font-family:-apple-system,system-ui,sans-serif;background:#fff6f8;color:#222}
+header{text-align:center;margin-bottom:8px}header svg{width:100%;display:block}
+h1{font-family:Georgia,serif;font-style:italic;font-size:28px;color:#8a2f55;margin:6px 0 2px}.by{margin:0;font-size:13px;color:#8a2f55}
+details{background:#fff;border:1px solid #eec3d1;border-radius:12px;padding:2px 12px;margin-top:10px}
 label{display:block;font-size:13px;margin:10px 0 3px}
 input,textarea,select{width:100%;box-sizing:border-box;font:16px inherit;font-family:inherit;padding:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222}
 textarea{min-height:56px}
-button{font-size:15px;padding:10px 14px;margin:8px 6px 0 0;border-radius:8px;border:1px solid #6d1f3c;background:#fff;color:#6d1f3c}
-button.main{background:#6d1f3c;color:#fff}
+button{font-size:15px;padding:10px 14px;margin:8px 6px 0 0;border-radius:8px;border:1px solid #8a2f55;background:#fff;color:#8a2f55}
+button.main{background:#8a2f55;color:#fff}
 fieldset{border:1px solid #ccc;border-radius:8px;margin:12px 0}
 .tick{display:flex;gap:8px;align-items:center;font-size:15px}.tick input{width:20px;height:20px}
 .card{display:flex;gap:10px;border:1px solid #ccc;border-radius:10px;padding:8px;margin-top:8px}
@@ -24,18 +27,24 @@ fieldset{border:1px solid #ccc;border-radius:8px;margin:12px 0}
 </style>
 </head>
 <body>
-<h1>My wine library</h1>
+<header><svg viewBox="0 0 374 100" role="img" aria-label="Grapes and a glass of wine"><path d="M62 28.4 q1.6 -11.2 10.4 -14.4" stroke="#7a5c3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M63.6 24.4 c9.6 -14.4 27.2 -9.6 25.6 3.2 c-8.8 9.6 -19.2 6.4 -25.6 -3.2z" fill="#7fa65a"/><circle cx="41.0" cy="38.0" r="8" fill="#7b2d5c"/><circle cx="38.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="55.0" cy="38.0" r="8" fill="#93406f"/><circle cx="52.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="69.0" cy="38.0" r="8" fill="#68224d"/><circle cx="66.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="83.0" cy="38.0" r="8" fill="#7b2d5c"/><circle cx="80.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="48.0" cy="50.4" r="8" fill="#93406f"/><circle cx="45.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="62.0" cy="50.4" r="8" fill="#68224d"/><circle cx="59.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="76.0" cy="50.4" r="8" fill="#7b2d5c"/><circle cx="73.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="48.0" cy="62.8" r="8" fill="#93406f"/><circle cx="45.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="62.0" cy="62.8" r="8" fill="#68224d"/><circle cx="59.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="76.0" cy="62.8" r="8" fill="#7b2d5c"/><circle cx="73.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="55.0" cy="75.2" r="8" fill="#93406f"/><circle cx="52.6" cy="72.4" r="1.8" fill="#fff" opacity=".55"/><circle cx="69.0" cy="75.2" r="8" fill="#68224d"/><circle cx="66.6" cy="72.4" r="1.8" fill="#fff" opacity=".55"/><circle cx="62.0" cy="87.6" r="8" fill="#7b2d5c"/><circle cx="59.6" cy="84.8" r="1.8" fill="#fff" opacity=".55"/><path d="M170 22h34c1 24-5 36-15 38v22h11v4h-26v-4h11V60c-10-2-16-14-15-38z" fill="#fff" stroke="#8a2f55" stroke-width="2"/><path d="M171 38h32c-1 12-7 19-16 19s-15-7-16-19z" fill="#c4486f"/><path d="M305 28.4 q1.6 -11.2 10.4 -14.4" stroke="#7a5c3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M306.6 24.4 c9.6 -14.4 27.2 -9.6 25.6 3.2 c-8.8 9.6 -19.2 6.4 -25.6 -3.2z" fill="#7fa65a"/><circle cx="284.0" cy="38.0" r="8" fill="#b9c75a"/><circle cx="281.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="298.0" cy="38.0" r="8" fill="#cbd673"/><circle cx="295.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="312.0" cy="38.0" r="8" fill="#a8b848"/><circle cx="309.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="326.0" cy="38.0" r="8" fill="#b9c75a"/><circle cx="323.6" cy="35.2" r="1.8" fill="#fff" opacity=".55"/><circle cx="291.0" cy="50.4" r="8" fill="#cbd673"/><circle cx="288.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="305.0" cy="50.4" r="8" fill="#a8b848"/><circle cx="302.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="319.0" cy="50.4" r="8" fill="#b9c75a"/><circle cx="316.6" cy="47.6" r="1.8" fill="#fff" opacity=".55"/><circle cx="291.0" cy="62.8" r="8" fill="#cbd673"/><circle cx="288.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="305.0" cy="62.8" r="8" fill="#a8b848"/><circle cx="302.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="319.0" cy="62.8" r="8" fill="#b9c75a"/><circle cx="316.6" cy="60.0" r="1.8" fill="#fff" opacity=".55"/><circle cx="298.0" cy="75.2" r="8" fill="#cbd673"/><circle cx="295.6" cy="72.4" r="1.8" fill="#fff" opacity=".55"/><circle cx="312.0" cy="75.2" r="8" fill="#a8b848"/><circle cx="309.6" cy="72.4" r="1.8" fill="#fff" opacity=".55"/><circle cx="305.0" cy="87.6" r="8" fill="#b9c75a"/><circle cx="302.6" cy="84.8" r="1.8" fill="#fff" opacity=".55"/><circle cx="125" cy="23" r="5" fill="#f2a7c0"/><circle cx="129.75" cy="26.45" r="5" fill="#f2a7c0"/><circle cx="127.95" cy="32.05" r="5" fill="#f2a7c0"/><circle cx="122.05" cy="32.05" r="5" fill="#f2a7c0"/><circle cx="120.25" cy="26.45" r="5" fill="#f2a7c0"/><circle cx="125" cy="28" r="3.5" fill="#f7d774"/><circle cx="250" cy="65" r="5" fill="#f2a7c0"/><circle cx="254.75" cy="68.45" r="5" fill="#f2a7c0"/><circle cx="252.95" cy="74.05" r="5" fill="#f2a7c0"/><circle cx="247.05" cy="74.05" r="5" fill="#f2a7c0"/><circle cx="245.25" cy="68.45" r="5" fill="#f2a7c0"/><circle cx="250" cy="70" r="3.5" fill="#f7d774"/><circle cx="130.0" cy="72.5" r="3.5" fill="#f2a7c0"/><circle cx="133.325" cy="74.915" r="3.5" fill="#f2a7c0"/><circle cx="132.065" cy="78.835" r="3.5" fill="#f2a7c0"/><circle cx="127.935" cy="78.835" r="3.5" fill="#f2a7c0"/><circle cx="126.675" cy="74.915" r="3.5" fill="#f2a7c0"/><circle cx="130" cy="76" r="2.4499999999999997" fill="#f7d774"/><circle cx="244.0" cy="20.5" r="3.5" fill="#f2a7c0"/><circle cx="247.325" cy="22.915" r="3.5" fill="#f2a7c0"/><circle cx="246.065" cy="26.835" r="3.5" fill="#f2a7c0"/><circle cx="241.935" cy="26.835" r="3.5" fill="#f2a7c0"/><circle cx="240.675" cy="22.915" r="3.5" fill="#f2a7c0"/><circle cx="244" cy="24" r="2.4499999999999997" fill="#f7d774"/></svg><h1>My wine library</h1><p class="by">Made for Suly by Andrew Allan</p></header>
 <div id="home">
+<details id="help"><summary style="font-weight:600;color:#8a2f55;padding:10px 0">Help and backup</summary>
+<p><b>Add a wine:</b> tap Add a wine, fill in what you know (only the name is required), then Save.</p>
+<p><b>Photo:</b> tap Label photo to take or choose a picture.</p>
+<p><b>Edit or delete:</b> tap a wine in your list.</p>
+<p><b>Search:</b> type a name, grape, region or any word from your notes.</p>
+<p><b>BLIC:</b> Balance (nothing sticks out), Length (pleasant flavours linger), Intensity (how pronounced), Complexity (range of flavours). Tick what the wine does well and say why. The guide rating is only a prompt; you choose the rating.</p>
+<p><b>Where your wines are kept:</b> entries and photos stay on this phone. The app does not upload them.</p>
+<p><b>Back up often:</b> deleting the app or clearing Safari data can lose your library. Tap Back up library and use Save to Files, iCloud Drive.</p>
+<p><b>Restore:</b> tap Restore backup and choose the saved file.</p>
+<p><b>Offline use:</b> open once while online, then Share and Add to Home Screen.</p>
+</details>
 <button class="main" id="add">Add a wine</button>
 <label for="q">Search (name, grape, region, notes)</label><input id="q" type="search">
 <div id="list"></div>
 <p><button id="exp">Back up library</button><button id="impb">Restore backup</button><input id="imp" type="file" accept=".json,application/json" hidden></p>
-<details style="margin-top:16px;font-size:14px;line-height:1.5"><summary style="font-weight:600;color:#6d1f3c;padding:8px 0">Backup and help</summary>
-<p><b>Where your wines are kept:</b> entries and photos stay on this phone. The app does not upload them. The app code itself is public on GitHub.</p>
-<p><b>Back up often:</b> deleting the app or clearing Safari data can lose the library. Tap <b>Back up library</b> and save the file to iCloud Drive (Save to Files).</p>
-<p><b>Restore:</b> tap <b>Restore backup</b> and choose the saved file. Entries with the same record are replaced by the backup copy; others are kept.</p>
-<p><b>Offline use:</b> open the app once while online, then use Share and Add to Home Screen. Add your wines from the home screen icon, and back up and restore there too.</p>
-</details>
+
 </div>
 <form id="form" hidden></form>
 <script>
