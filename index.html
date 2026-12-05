@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wine library">
+<link rel="manifest" href="manifest.json">
+<title>My wine library</title>
+<style>
+body{margin:0 auto;max-width:480px;padding:env(safe-area-inset-top) 12px 40px;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#222}
+h1{font-size:20px;color:#6d1f3c}
+label{display:block;font-size:13px;margin:10px 0 3px}
+input,textarea,select{width:100%;box-sizing:border-box;font:16px inherit;font-family:inherit;padding:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222}
+textarea{min-height:56px}
+button{font-size:15px;padding:10px 14px;margin:8px 6px 0 0;border-radius:8px;border:1px solid #6d1f3c;background:#fff;color:#6d1f3c}
+button.main{background:#6d1f3c;color:#fff}
+fieldset{border:1px solid #ccc;border-radius:8px;margin:12px 0}
+.tick{display:flex;gap:8px;align-items:center;font-size:15px}.tick input{width:20px;height:20px}
+.card{display:flex;gap:10px;border:1px solid #ccc;border-radius:10px;padding:8px;margin-top:8px}
+.card img{width:56px;height:72px;object-fit:cover;border-radius:6px}.card small{display:block;color:#666}
+#preview{max-width:140px;display:block;margin-top:6px;border-radius:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>My wine library</h1>
+<div id="home">
+<button class="main" id="add">Add a wine</button>
+<label for="q">Search (name, grape, region, notes)</label><input id="q" type="search">
+<div id="list"></div>
+<p><button id="exp">Back up library</button><button id="impb">Restore backup</button><input id="imp" type="file" accept=".json,application/json" hidden></p>
+<details style="margin-top:16px;font-size:14px;line-height:1.5"><summary style="font-weight:600;color:#6d1f3c;padding:8px 0">Backup and help</summary>
+<p><b>Where your wines are kept:</b> entries and photos stay on this phone. The app does not upload them. The app code itself is public on GitHub.</p>
+<p><b>Back up often:</b> deleting the app or clearing Safari data can lose the library. Tap <b>Back up library</b> and save the file to iCloud Drive (Save to Files).</p>
+<p><b>Restore:</b> tap <b>Restore backup</b> and choose the saved file. Entries with the same record are replaced by the backup copy; others are kept.</p>
+<p><b>Offline use:</b> open the app once while online, then use Share and Add to Home Screen. Add your wines from the home screen icon, and back up and restore there too.</p>
+</details>
+</div>
+<form id="form" hidden></form>
+<script>
+const $=i=>document.getElementById(i);
+const FIELDS=[['name','Wine name'],['producer','Producer'],['vintage','Vintage'],['grape','Grape(s)'],['region','Country and region'],['date','Date tasted','date'],['where','Where tasted'],['price','Price (£)','number'],['look','Appearance','area'],['nose','Nose','area'],['palate','Palate','area']];
+const BLIC=['Balance','Length','Intensity','Complexity'],Q=['Poor','Acceptable','Good','Very good','Outstanding'];
+let db,wines=[],cur=null,photo='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const okImg=s=>typeof s==='string'&&s.startsWith('data:image/')?s:'';
+const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const store=m=>db.transaction('wines',m).objectStore('wines');
+const done=s=>new Promise((res,rej)=>{s.transaction.oncomplete=res;s.transaction.onabort=s.transaction.onerror=()=>rej(s.transaction.error)});
+async function load(){wines=await req(store('readonly').getAll());wines.sort((a,b)=>(b.date||'').localeCompare(a.date||''));render()}
+function render(){
+  const q=$('q').value.toLowerCase();
+  const hits=wines.filter(w=>Object.entries(w).filter(([k])=>k!=='photo'&&k!=='id').map(e=>e[1]).join(' ').toLowerCase().includes(q));
+  $('list').innerHTML=hits.map(w=>`<div class="card" data-id="${esc(w.id)}">${okImg(w.photo)?`<img alt="" src="${esc(w.photo)}">`:''}<div><b>${esc(w.name)}</b> ${esc(w.vintage)}<small>${esc([w.grape,w.region].filter(Boolean).join(', '))}</small><small>${esc(w.quality)} ${esc(w.date)}</small></div></div>`).join('')||'<p>No wines yet.</p>';
+}
+function build(){
+  $('form').innerHTML=FIELDS.map(([k,l,t])=>`<label for="f_${k}">${l}</label>`+(t==='area'?`<textarea id="f_${k}"></textarea>`:`<input id="f_${k}" type="${t||'text'}"${t==='number'?' step="0.01" min="0"':''}>`)).join('')
+  +'<fieldset><legend>Quality (BLIC)</legend>'+BLIC.map(b=>`<label class="tick"><input type="checkbox" id="c_${b}">${b}</label><input id="r_${b}" placeholder="Why?" aria-label="${b} reason">`).join('')
+  +'<p id="sug"></p><label for="f_quality">Your rating</label><select id="f_quality"><option value="">Choose</option>'+Q.map(x=>`<option>${x}</option>`).join('')+'</select></fieldset>'
+  +'<label for="f_notes">My experience</label><textarea id="f_notes"></textarea><label for="pic">Label photo</label><input id="pic" type="file" accept="image/*"><img id="preview" alt="Label photo" hidden>'
+  +'<button class="main">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button>';
+  $('form').addEventListener('change',suggest);
+  $('cancel').onclick=home;
+  $('del').onclick=async()=>{if(!confirm('Delete this wine?'))return;const s=store('readwrite');s.delete(cur);await done(s);home();load()};
+  $('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',0.75);show();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
+}
+function show(){$('preview').hidden=!photo;if(photo)$('preview').src=photo}
+function suggest(){const n=BLIC.filter(b=>$('c_'+b).checked).length;$('sug').textContent=`${n} of 4 met. Guide rating: ${Q[n]}.`}
+function open(w){
+  cur=w?w.id:null;$('form').reset();photo=w?okImg(w.photo):'';
+  [...FIELDS.map(f=>f[0]),'quality','notes'].forEach(k=>$('f_'+k).value=w?w[k]||'':'');
+  if(!w)$('f_date').value=new Date().toLocaleDateString('en-CA');
+  BLIC.forEach(b=>{$('c_'+b).checked=!!(w&&w['c_'+b]);$('r_'+b).value=w?w['r_'+b]||'':''});
+  show();suggest();$('del').hidden=!w;$('home').hidden=true;$('form').hidden=false;scrollTo(0,0);
+}
+function home(){$('form').hidden=true;$('home').hidden=false}
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!$('f_name').value.trim()){alert('Enter the wine name first.');return}
+  const w={id:cur||Date.now()+'-'+Math.random().toString(36).slice(2),photo};
+  [...FIELDS.map(f=>f[0]),'quality','notes'].forEach(k=>w[k]=$('f_'+k).value.trim());
+  BLIC.forEach(b=>{w['c_'+b]=$('c_'+b).checked;w['r_'+b]=$('r_'+b).value.trim()});
+  try{const s=store('readwrite');s.put(w);await done(s);home();load()}catch(x){alert('Could not save: '+x)}
+};
+$('add').onclick=()=>open(null);
+$('q').oninput=render;
+$('list').onclick=e=>{const c=e.target.closest('.card');if(c)open(wines.find(w=>w.id===c.dataset.id))};
+$('exp').onclick=async()=>{
+  const f=new File([JSON.stringify(wines)],'wine-library-backup.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+};
+$('impb').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());const s=store('readwrite');d.forEach(w=>{if(w&&typeof w.id==='string')s.put(w)});await done(s);await load();alert('Restored.')}
+  catch(x){alert('That file is not a library backup.')}
+  e.target.value='';
+};
+build();
+const o=indexedDB.open('winelib',1);
+o.onupgradeneeded=()=>o.result.createObjectStore('wines',{keyPath:'id'});
+o.onsuccess=()=>{db=o.result;load()};
+o.onerror=()=>alert('Storage is not available in this browser.');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
